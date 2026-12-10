@@ -23,4 +23,39 @@ class Tagihan_model extends CI_Model{
         $this->db->order_by('tagihan.tanggal_tagihan', 'DESC');
         return $this->db->get()->result();
     }
+
+    public function get_chart_vendor($tgl_awal = null, $tgl_akhir = null){
+        $where_tanggal = "";
+        $params = [];
+        if (!empty($tgl_awal) && !empty($tgl_akhir)) {
+            $where_tanggal = " AND t.tanggal_tagihan BETWEEN ? AND ? ";
+            $params = [$tgl_awal, $tgl_akhir];
+        }
+
+        $sql = "SELECT v.nama_vendor, COALESCE(SUM(t.total_tagihan), 0) AS total
+                FROM vendors v
+                LEFT JOIN tagihan t ON t.vendor_id = v.id AND t.status = 'verified' $where_tanggal
+                GROUP BY v.id, v.nama_vendor
+                ORDER BY v.nama_vendor ASC";
+        return $this->db->query($sql, $params)->result();
+    }
+
+    public function get_tagihan_by_id($id){
+        $this->db->select('tagihan.*, vendors.nama_vendor, vendors.kode_vendor, vendors.alamat_vendor');
+        $this->db->from('tagihan');
+        $this->db->join('vendors', 'vendors.id = tagihan.vendor_id');
+        $this->db->where('tagihan.id', $id);
+        return $this->db->get()->row();
+    }
+
+    public function get_items(tagihan_id){
+        return $this->db->get_where('tagihan_detail', ['tagihan_id' => $tagihan_id])->result();
+    }
+
+    public function hitung_ulang_total($tagihan_id) {
+        $this->db->select_sum('besar_item');
+        $row = $this->db->get_where('tagihan_detail', ['tagihan_id' => $tagihan_id])->row();
+        $total = $row->besar_item ? $row->besar_item : 0;
+        $this->db->where('id', $tagihan_id)->update('tagihan', ['total_tagihan' => $total]);
+    }
 }
