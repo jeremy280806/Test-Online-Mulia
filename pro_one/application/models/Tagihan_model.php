@@ -1,7 +1,9 @@
 <?php
-define('BASEPATH') OR exit('No direct script access allowed')
+defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Tagihan_model extends CI_Model{
+class Tagihan_model extends CI_Model {
+
+    // Ambil tagihan khusus milik vendor tertentu
     public function get_by_vendor($vendor_id) {
         $this->db->select('tagihan.*, vendors.nama_vendor, vendors.kode_vendor');
         $this->db->from('tagihan');
@@ -11,6 +13,7 @@ class Tagihan_model extends CI_Model{
         return $this->db->get()->result();
     }
 
+    // Ambil semua tagihan yang sudah dikonfirmasi (verified) untuk Mulia Industry
     public function get_all_verified($tgl_awal = null, $tgl_akhir = null) {
         $this->db->select('tagihan.*, vendors.nama_vendor, vendors.kode_vendor');
         $this->db->from('tagihan');
@@ -24,7 +27,7 @@ class Tagihan_model extends CI_Model{
         return $this->db->get()->result();
     }
 
-    public function get_chart_vendor($tgl_awal = null, $tgl_akhir = null){
+    public function get_chart_vendor($tgl_awal = null, $tgl_akhir = null) {
         $where_tanggal = "";
         $params = [];
         if (!empty($tgl_awal) && !empty($tgl_akhir)) {
@@ -40,7 +43,7 @@ class Tagihan_model extends CI_Model{
         return $this->db->query($sql, $params)->result();
     }
 
-    public function get_tagihan_by_id($id){
+    public function get_tagihan_by_id($id) {
         $this->db->select('tagihan.*, vendors.nama_vendor, vendors.kode_vendor, vendors.alamat_vendor');
         $this->db->from('tagihan');
         $this->db->join('vendors', 'vendors.id = tagihan.vendor_id');
@@ -48,7 +51,7 @@ class Tagihan_model extends CI_Model{
         return $this->db->get()->row();
     }
 
-    public function get_items(tagihan_id){
+    public function get_items($tagihan_id) {
         return $this->db->get_where('tagihan_detail', ['tagihan_id' => $tagihan_id])->result();
     }
 
