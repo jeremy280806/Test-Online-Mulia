@@ -1,7 +1,8 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Auth extends CI_Controller {
+class Vendor extends CI_Controller {
+
     public function __construct() {
         parent::__construct();
         if ($this->session->userdata('role') != 'vendor') redirect('auth');
@@ -12,15 +13,15 @@ class Auth extends CI_Controller {
         $vendor_id = $this->session->userdata('vendor_id');
         $data['tagihan'] = $this->Tagihan_model->get_by_vendor($vendor_id);
         $this->load->view('vendor_dashboard', $data);
-    }    
+    }
 
     public function buat_tagihan() {
         $vendor_id = $this->session->userdata('vendor_id');
-
+    
         $config['upload_path']   = APPPATH . 'uploads/';
         $config['allowed_types'] = 'pdf|jpg|jpeg|png|doc|docx|xls|xlsx';
-        $config['max_size']      = 5120; 
-        $config['encrypt_name']  = TRUE; 
+        $config['max_size']      = 5120; // 5MB
+        $config['encrypt_name']  = TRUE; // Nama file diacak agar tidak bisa ditebak
 
         $this->load->library('upload', $config);
 
@@ -29,7 +30,7 @@ class Auth extends CI_Controller {
             redirect('vendor');
         }
 
-    $upload_data = $this->upload->data();
+        $upload_data = $this->upload->data();
 
         $this->db->insert('tagihan', [
             'nomor_tagihan'   => $this->input->post('nomor_tagihan', TRUE),
@@ -85,5 +86,44 @@ class Auth extends CI_Controller {
         $this->Tagihan_model->hitung_ulang_total($id);
         redirect('vendor/detail/' . $id);
     }
-    
+
+    public function hapus_item($detail_id, $tagihan_id) {
+        $vendor_id = $this->session->userdata('vendor_id');
+        $tagihan = $this->Tagihan_model->get_tagihan_by_id($tagihan_id);
+
+        if (!$tagihan || $tagihan->vendor_id != $vendor_id || $tagihan->status == 'verified') {
+            show_error('Tagihan sudah dikonfirmasi dan tidak dapat diubah.', 403);
+        }
+
+        $this->db->delete('tagihan_detail', ['id' => $detail_id, 'tagihan_id' => $tagihan_id]);
+        $this->Tagihan_model->hitung_ulang_total($tagihan_id);
+        redirect('vendor/detail/' . $tagihan_id);
+    }
+
+    public function konfirmasi($id) {
+        $vendor_id = $this->session->userdata('vendor_id');
+        $tagihan = $this->Tagihan_model->get_tagihan_by_id($id);
+
+        if (!$tagihan || $tagihan->vendor_id != $vendor_id) show_404();
+
+        $this->db->where('id', $id)->update('tagihan', [
+            'status'      => 'verified',
+            'verified_at' => date('Y-m-d H:i:s')
+        ]);
+        redirect('vendor/detail/' . $id);
+    }
+
+    public function download($id) {
+        $vendor_id = $this->session->userdata('vendor_id');
+        $tagihan = $this->Tagihan_model->get_tagihan_by_id($id);
+
+        if (!$tagihan || $tagihan->vendor_id != $vendor_id || empty($tagihan->file_lampiran)) {
+            show_404();
+        }
+
+        $path = APPPATH . 'uploads/' . $tagihan->file_lampiran;
+        if (!file_exists($path)) show_404();
+
+        force_download($tagihan->nama_file_asli ?: $tagihan->file_lampiran, file_get_contents($path));
+    }
 }
