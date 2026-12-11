@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard Vendor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light p-4">
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>Portal Vendor: <?= $this->session->userdata('nama_lengkap') ?></h3>
+        <a href="<?= site_url('auth/logout') ?>" class="btn btn-outline-danger btn-sm">Logout</a>
+    </div>
+
+    <?php if ($this->session->flashdata('error')): ?>
+        <div class="alert alert-danger"><?= $this->session->flashdata('error') ?></div>
+    <?php endif; ?>
+    
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">Buat Tagihan Baru</div>
+        <div class="card-body">
+            <form action="<?= site_url('vendor/buat_tagihan') ?>" method="post" enctype="multipart/form-data">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label>Nomor Tagihan</label>
+                        <input type="text" name="nomor_tagihan" class="form-control" placeholder="INV/2026/12/004" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label>Tanggal Tagihan</label>
+                        <input type="date" name="tanggal_tagihan" class="form-control" value="<?= date('Y-m-d') ?>" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label>File Lampiran (PDF/Gambar/Office)</label>
+                        <input type="file" name="file_lampiran" class="form-control" required>
+                    </div>
+                </div>
+
+                <h6>Rincian Item Tagihan</h6>
+                <div id="item-container">
+                    <div class="row mb-2">
+                        <div class="col-md-7"><input type="text" name="nama_item[]" class="form-control" placeholder="Nama Item" required></div>
+                        <div class="col-md-5"><input type="number" name="besar_item[]" class="form-control" placeholder="Besar Tagihan (Rp)" required></div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm mb-3" onclick="tambahBaris()">+ Tambah Baris Item</button>
+                <br>
+                <button type="submit" class="btn btn-success">Simpan sebagai Draft</button>
+            </form>
+        </div>
+    </div>
