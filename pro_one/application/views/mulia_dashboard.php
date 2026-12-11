@@ -33,3 +33,71 @@
             </form>
         </div>
     </div>
+
+    <div class="card mb-4">
+        <div class="card-header">Perbandingan Total Tagihan Verified per Vendor</div>
+        <div class="card-body">
+            <div style="max-width: 700px; margin: auto;">
+                <canvas id="vendorChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Daftar Tagihan Vendor (Sudah Dikonfirmasi)</div>
+        <div class="card-body">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Nomor Tagihan</th>
+                        <th>Tanggal</th>
+                        <th>Kode Vendor</th>
+                        <th>Nama Vendor</th>
+                        <th>Total Tagihan</th>
+                        <th>Lampiran</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php $no = 1; foreach ($tagihan as $t): ?>
+                    <tr>
+                        <td><?= $no++ ?></td>
+                        <td><?= $t->nomor_tagihan ?></td>
+                        <td><?= $t->tanggal_tagihan ?></td>
+                        <td><?= $t->kode_vendor ?></td>
+                        <td><?= $t->nama_vendor ?></td>
+                        <td>Rp <?= number_format($t->total_tagihan, 0, ',', '.') ?></td>
+                        <td>
+                            <?php if ($t->file_lampiran): ?>
+                                <a href="<?= site_url('mulia/download/' . $t->id) ?>" class="btn btn-sm btn-outline-info">Unduh Lampiran</a>
+                            <?php else: ?> - <?php endif; ?>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+const labels = <?= json_encode(array_column($chart_data, 'nama_vendor')) ?>;
+const totals = <?= json_encode(array_column($chart_data, 'total')) ?>;
+
+new Chart(document.getElementById('vendorChart'), {
+    type: 'bar',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Total Tagihan Verified (Rp)',
+            data: totals,
+            backgroundColor: ['#0d6efd', '#198754', '#fd7e14', '#6f42c1']
+        }]
+    },
+    options: {
+        scales: { y: { beginAtZero: true } }
+    }
+});
+</script>
+</body>
+</html>
