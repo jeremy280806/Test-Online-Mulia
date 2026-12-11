@@ -33,3 +33,28 @@
                     <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Tambah</button></div>
                 </form>
             <?php endif; ?>
+
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Item yang Ditagih</th>
+                        <th>Besar Item</th>
+                        <?php if ($tagihan->status == 'draft'): ?><th>Aksi</th><?php endif; ?>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php $no = 1; foreach ($items as $it): ?>
+                    <tr>
+                        <td><?= $no++ ?></td>
+                        <td><?= $it->nama_item ?></td>
+                        <td>Rp <?= number_format($it->besar_item, 0, ',', '.') ?></td>
+                        <?php if ($tagihan->status == 'draft'): ?>
+                        <td>
+                            <a href="<?= site_url('vendor/hapus_item/' . $it->id . '/' . $tagihan->id) ?>" class="btn btn-danger btn-sm">Hapus</a>
+                        </td>
+                        <?php endif; ?>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
