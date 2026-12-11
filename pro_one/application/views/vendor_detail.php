@@ -58,3 +58,17 @@
                     <?php endforeach; ?>
                 </tbody>
             </table>
+
+            <?php if ($tagihan->status == 'draft'): ?>
+                <div class="alert alert-info">
+                    Periksa kembali seluruh item dan lampiran. Setelah dikonfirmasi, data tagihan <b>tidak dapat diubah</b> atau ditambah lagi.
+                </div>
+                <a href="<?= site_url('vendor/konfirmasi/' . $tagihan->id) ?>" class="btn btn-success" onclick="return confirm('Konfirmasi tagihan ini? Data akan dikunci permanen.')">
+                    Konfirmasi Tagihan Sekarang
+                </a>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+</body>
+</html>
