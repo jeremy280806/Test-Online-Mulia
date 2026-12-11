@@ -8,28 +8,35 @@
 <div class="container">
     <a href="<?= site_url('vendor') ?>" class="btn btn-secondary btn-sm mb-3">&larr; Kembali</a>
 
+    <?php if ($this->session->flashdata('error')): ?>
+        <div class="alert alert-danger"><?= html_escape($this->session->flashdata('error')) ?></div>
+    <?php endif; ?>
+    <?php if ($this->session->flashdata('success')): ?>
+        <div class="alert alert-success"><?= html_escape($this->session->flashdata('success')) ?></div>
+    <?php endif; ?>
+
     <div class="card mb-4">
         <div class="card-header d-flex justify-content-between">
-            <span>Detail Tagihan: <b><?= $tagihan->nomor_tagihan ?></b></span>
+            <span>Detail Tagihan: <b><?= html_escape($tagihan->nomor_tagihan) ?></b></span>
             <span class="badge bg-<?= $tagihan->status == 'verified' ? 'success' : 'warning text-dark' ?>">
-                Status: <?= strtoupper($tagihan->status) ?>
+                Status: <?= strtoupper(html_escape($tagihan->status)) ?>
             </span>
         </div>
         <div class="card-body">
             <p>
-                <b>Vendor:</b> <?= $tagihan->nama_vendor ?> (<?= $tagihan->kode_vendor ?>)<br>
-                <b>Tanggal Tagihan:</b> <?= $tagihan->tanggal_tagihan ?><br>
+                <b>Vendor:</b> <?= html_escape($tagihan->nama_vendor) ?> (<?= html_escape($tagihan->kode_vendor) ?>)<br>
+                <b>Tanggal Tagihan:</b> <?= html_escape($tagihan->tanggal_tagihan) ?><br>
                 <b>Total Tagihan:</b> Rp <?= number_format($tagihan->total_tagihan, 0, ',', '.') ?><br>
                 <b>Lampiran:</b>
                 <?php if ($tagihan->file_lampiran): ?>
-                    <a href="<?= site_url('vendor/download/' . $tagihan->id) ?>">Unduh File (<?= $tagihan->nama_file_asli ?>)</a>
+                    <a href="<?= site_url('vendor/download/' . $tagihan->id) ?>">Unduh File (<?= html_escape($tagihan->nama_file_asli ?: $tagihan->file_lampiran) ?>)</a>
                 <?php else: ?> Tidak ada <?php endif; ?>
             </p>
 
             <?php if ($tagihan->status == 'draft'): ?>
                 <form action="<?= site_url('vendor/tambah_item/' . $tagihan->id) ?>" method="post" class="row g-2 mb-3">
                     <div class="col-md-6"><input type="text" name="nama_item" class="form-control" placeholder="Tambah Item Baru" required></div>
-                    <div class="col-md-4"><input type="number" name="besar_item" class="form-control" placeholder="Besar Item (Rp)" required></div>
+                    <div class="col-md-4"><input type="number" name="besar_item" min="1" step="any" class="form-control" placeholder="Besar Item (Rp)" required></div>
                     <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Tambah</button></div>
                 </form>
             <?php endif; ?>
@@ -47,11 +54,11 @@
                     <?php $no = 1; foreach ($items as $it): ?>
                     <tr>
                         <td><?= $no++ ?></td>
-                        <td><?= $it->nama_item ?></td>
+                        <td><?= html_escape($it->nama_item) ?></td>
                         <td>Rp <?= number_format($it->besar_item, 0, ',', '.') ?></td>
                         <?php if ($tagihan->status == 'draft'): ?>
                         <td>
-                            <a href="<?= site_url('vendor/hapus_item/' . $it->id . '/' . $tagihan->id) ?>" class="btn btn-danger btn-sm">Hapus</a>
+                            <a href="<?= site_url('vendor/hapus_item/' . $it->id . '/' . $tagihan->id) ?>" class="btn btn-danger btn-sm" onclick="return confirm('Hapus item ini?')">Hapus</a>
                         </td>
                         <?php endif; ?>
                     </tr>
@@ -63,9 +70,9 @@
                 <div class="alert alert-info">
                     Periksa kembali seluruh item dan lampiran. Setelah dikonfirmasi, data tagihan <b>tidak dapat diubah</b> atau ditambah lagi.
                 </div>
-                <a href="<?= site_url('vendor/konfirmasi/' . $tagihan->id) ?>" class="btn btn-success" onclick="return confirm('Konfirmasi tagihan ini? Data akan dikunci permanen.')">
-                    Konfirmasi Tagihan Sekarang
-                </a>
+                <form action="<?= site_url('vendor/konfirmasi/' . $tagihan->id) ?>" method="post" onsubmit="return confirm('Konfirmasi tagihan ini? Data akan dikunci permanen.')">
+                    <button type="submit" class="btn btn-success">Konfirmasi Tagihan Sekarang</button>
+                </form>
             <?php endif; ?>
         </div>
     </div>

@@ -7,12 +7,12 @@
 <body class="bg-light p-4">
 <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3>Portal Vendor: <?= $this->session->userdata('nama_lengkap') ?></h3>
+        <h3>Portal Vendor: <?= html_escape($this->session->userdata('nama_lengkap')) ?></h3>
         <a href="<?= site_url('auth/logout') ?>" class="btn btn-outline-danger btn-sm">Logout</a>
     </div>
 
     <?php if ($this->session->flashdata('error')): ?>
-        <div class="alert alert-danger"><?= $this->session->flashdata('error') ?></div>
+        <div class="alert alert-danger"><?= html_escape($this->session->flashdata('error')) ?></div>
     <?php endif; ?>
 
     <div class="card mb-4">
@@ -38,7 +38,7 @@
                 <div id="item-container">
                     <div class="row mb-2">
                         <div class="col-md-7"><input type="text" name="nama_item[]" class="form-control" placeholder="Nama Item" required></div>
-                        <div class="col-md-5"><input type="number" name="besar_item[]" class="form-control" placeholder="Besar Tagihan (Rp)" required></div>
+                        <div class="col-md-5"><input type="number" name="besar_item[]" min="1" step="any" class="form-control" placeholder="Besar Tagihan (Rp)" required></div>
                     </div>
                 </div>
                 <button type="button" class="btn btn-secondary btn-sm mb-3" onclick="tambahBaris()">+ Tambah Baris Item</button>
@@ -67,12 +67,12 @@
                     <?php $no = 1; foreach ($tagihan as $t): ?>
                     <tr>
                         <td><?= $no++ ?></td>
-                        <td><?= $t->nomor_tagihan ?></td>
-                        <td><?= $t->tanggal_tagihan ?></td>
+                        <td><?= html_escape($t->nomor_tagihan) ?></td>
+                        <td><?= html_escape($t->tanggal_tagihan) ?></td>
                         <td>Rp <?= number_format($t->total_tagihan, 0, ',', '.') ?></td>
                         <td>
                             <span class="badge bg-<?= $t->status == 'verified' ? 'success' : 'warning text-dark' ?>">
-                                <?= strtoupper($t->status) ?>
+                                <?= strtoupper(html_escape($t->status)) ?>
                             </span>
                         </td>
                         <td>
@@ -97,7 +97,7 @@
 function tambahBaris() {
     const html = `<div class="row mb-2">
         <div class="col-md-7"><input type="text" name="nama_item[]" class="form-control" placeholder="Nama Item" required></div>
-        <div class="col-md-5"><input type="number" name="besar_item[]" class="form-control" placeholder="Besar Tagihan (Rp)" required></div>
+        <div class="col-md-5"><input type="number" name="besar_item[]" min="1" step="any" class="form-control" placeholder="Besar Tagihan (Rp)" required></div>
     </div>`;
     document.getElementById('item-container').insertAdjacentHTML('beforeend', html);
 }

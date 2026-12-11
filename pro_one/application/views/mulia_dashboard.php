@@ -17,17 +17,20 @@
             <form method="get" action="<?= site_url('mulia') ?>" class="row g-3 align-items-end">
                 <div class="col-md-3">
                     <label>Tanggal Awal</label>
-                    <input type="date" name="tgl_awal" class="form-control" value="<?= $tgl_awal ?>">
+                    <input type="date" name="tgl_awal" class="form-control" value="<?= html_escape($tgl_awal) ?>">
                 </div>
                 <div class="col-md-3">
                     <label>Tanggal Akhir</label>
-                    <input type="date" name="tgl_akhir" class="form-control" value="<?= $tgl_akhir ?>">
+                    <input type="date" name="tgl_akhir" class="form-control" value="<?= html_escape($tgl_akhir) ?>">
                 </div>
                 <div class="col-md-6">
                     <button type="submit" class="btn btn-primary">Filter Periode</button>
                     <a href="<?= site_url('mulia') ?>" class="btn btn-secondary">Reset</a>
-                    <a href="<?= site_url('mulia/export_excel?tgl_awal=' . $tgl_awal . '&tgl_akhir=' . $tgl_akhir) ?>" class="btn btn-success">
-                        Export ke Excel (.xls)
+                    <a href="<?= site_url('mulia/export_excel?tgl_awal=' . urlencode((string) $tgl_awal) . '&tgl_akhir=' . urlencode((string) $tgl_akhir)) ?>" class="btn btn-success">
+                        Export Excel (.xls)
+                    </a>
+                    <a href="<?= site_url('mulia/export_csv?tgl_awal=' . urlencode((string) $tgl_awal) . '&tgl_akhir=' . urlencode((string) $tgl_akhir)) ?>" class="btn btn-outline-success">
+                        Export CSV (.csv)
                     </a>
                 </div>
             </form>
@@ -56,21 +59,28 @@
                         <th>Nama Vendor</th>
                         <th>Total Tagihan</th>
                         <th>Lampiran</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
+                    <?php if (empty($tagihan)): ?>
+                        <tr><td colspan="8" class="text-center text-muted">Belum ada tagihan terverifikasi pada periode ini.</td></tr>
+                    <?php endif; ?>
                     <?php $no = 1; foreach ($tagihan as $t): ?>
                     <tr>
                         <td><?= $no++ ?></td>
-                        <td><?= $t->nomor_tagihan ?></td>
-                        <td><?= $t->tanggal_tagihan ?></td>
-                        <td><?= $t->kode_vendor ?></td>
-                        <td><?= $t->nama_vendor ?></td>
+                        <td><?= html_escape($t->nomor_tagihan) ?></td>
+                        <td><?= html_escape($t->tanggal_tagihan) ?></td>
+                        <td><?= html_escape($t->kode_vendor) ?></td>
+                        <td><?= html_escape($t->nama_vendor) ?></td>
                         <td>Rp <?= number_format($t->total_tagihan, 0, ',', '.') ?></td>
                         <td>
                             <?php if ($t->file_lampiran): ?>
                                 <a href="<?= site_url('mulia/download/' . $t->id) ?>" class="btn btn-sm btn-outline-info">Unduh Lampiran</a>
                             <?php else: ?> - <?php endif; ?>
+                        </td>
+                        <td>
+                            <a href="<?= site_url('mulia/detail/' . $t->id) ?>" class="btn btn-sm btn-primary">Lihat Detail</a>
                         </td>
                     </tr>
                     <?php endforeach; ?>
@@ -82,7 +92,7 @@
 
 <script>
 const labels = <?= json_encode(array_column($chart_data, 'nama_vendor')) ?>;
-const totals = <?= json_encode(array_column($chart_data, 'total')) ?>;
+const totals = <?= json_encode(array_map('floatval', array_column($chart_data, 'total'))) ?>;
 
 new Chart(document.getElementById('vendorChart'), {
     type: 'bar',
@@ -91,7 +101,7 @@ new Chart(document.getElementById('vendorChart'), {
         datasets: [{
             label: 'Total Tagihan Verified (Rp)',
             data: totals,
-            backgroundColor: ['#0d6efd', '#198754', '#fd7e14', '#6f42c1']
+            backgroundColor: ['#0d6efd', '#198754', '#fd7e14', '#6f42c1', '#20c997', '#dc3545']
         }]
     },
     options: {

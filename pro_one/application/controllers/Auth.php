@@ -8,8 +8,8 @@ class Auth extends CI_Controller{
         $this->load->view('login_view');
     }
     public function login() {
-        $username = $this->input->post('username', TRUE);
-        $password = $this->input->post('password');
+        $username = trim((string) $this->input->post('username', TRUE));
+        $password = (string) $this->input->post('password');
 
         $user = $this->db->get_where('users', ['username' => $username])->row();
 
